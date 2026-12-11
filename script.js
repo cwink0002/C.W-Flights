@@ -266,3 +266,511 @@ flightForm.addEventListener("submit", event => {
     `Infants: ${passengerCounts.infants}`
   );
 });
+
+
+// =========================================
+// AIRPORT AUTOCOMPLETE SYSTEM
+// =========================================
+
+(() => {
+
+  let airports = [];
+  let airportDataStatus = "loading";
+
+  // Convert CSV into rows
+
+  function parseCSV(text) {
+    const rows = [];
+
+    let row = [];
+    let field = "";
+    let quoted = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+
+      if (char === '"') {
+        if (quoted && text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          quoted = !quoted;
+        }
+      } else if (char === "," && !quoted) {
+        row.push(field);
+        field = "";
+      } else if (char === "\n" && !quoted) {
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
+      } else if (char !== "\r") {
+        field += char;
+      }
+    }
+
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    return rows;
+  }
+
+  // Normalize search text
+
+  function normalize(text) {
+    return text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  }
+
+  // Load airport database
+
+  async function loadAirports() {
+    try {
+      const response = await fetch("./airports.csv");
+
+      if (!response.ok) {
+        throw new Error("Airport database not found");
+      }
+
+      const csv = await response.text();
+      const rows = parseCSV(csv);
+      const headers = rows.shift();
+
+      const columns = {};
+
+      headers.forEach((header, index) => {
+        columns[header.trim()] = index;
+      });
+
+      airports = rows
+        .map(row => ({
+          city: row[columns.municipality] || "",
+          name: row[columns.name] || "",
+          code: row[columns.iata_code] || "",
+          country: row[columns.iso_country] || "",
+          type: row[columns.type] || "",
+          scheduled: row[columns.scheduled_service]
+        }))
+        .filter(airport =>
+          airport.code &&
+          airport.scheduled === "yes" &&
+          ["large_airport",
+           "medium_airport",
+           "small_airport"].includes(airport.type)
+        )
+        .map(airport => ({
+          ...airport,
+          searchCity: normalize(airport.city),
+          searchName: normalize(airport.name),
+          searchCode: normalize(airport.code)
+        }));
+
+      airportDataStatus = "ready";
+
+      console.log(
+        `Loaded ${airports.length} airports`
+      );
+
+    } catch (error) {
+      airportDataStatus = "error";
+      console.error("Airport database error:", error);
+    }
+  }
+
+  const airportDataReady = loadAirports();
+
+  // =========================================
+  // SEARCH AND RANK AIRPORTS
+  // =========================================
+
+  function searchAirports(query) {
+    query = normalize(query);
+
+    if (!query) return [];
+
+    return airports
+      .map(airport => {
+        let score = 0;
+
+        // Exact airport code
+
+        if (airport.searchCode === query) {
+          score = 1000;
+        }
+
+        // Exact city
+
+        else if (airport.searchCity === query) {
+          score = 900;
+        }
+
+        // City starts with query
+
+        else if (airport.searchCity.startsWith(query)) {
+          score = 800;
+        }
+
+        // Airport code starts with query
+
+        else if (airport.searchCode.startsWith(query)) {
+          score = 700;
+        }
+
+        // City contains query
+
+        else if (airport.searchCity.includes(query)) {
+          score = 600;
+        }
+
+        // Airport name contains query
+
+        else if (airport.searchName.includes(query)) {
+          score = 400;
+        }
+
+        // Prioritize larger airports
+
+        if (score > 0) {
+          if (airport.type === "large_airport") {
+            score += 30;
+          } else if (airport.type === "medium_airport") {
+            score += 15;
+          }
+        }
+
+        return { airport, score };
+      })
+      .filter(result => result.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 7)
+      .map(result => result.airport);
+  }
+
+  // =========================================
+  // CREATE AUTOCOMPLETE FOR AN INPUT
+  // =========================================
+
+  function setupAutocomplete(inputId) {
+
+    const input = document.getElementById(inputId);
+
+    if (!input) return;
+
+    let matches = [];
+    let highlightedIndex = 0;
+
+    input.autocomplete = "off";
+
+    // Create wrapper
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "airport-field";
+
+    input.before(wrapper);
+    wrapper.appendChild(input);
+
+    // Create dropdown
+
+    const resultsBox = document.createElement("div");
+
+    resultsBox.className = "airport-results";
+    resultsBox.id = inputId + "Results";
+
+    wrapper.appendChild(resultsBox);
+
+    // Accessibility
+
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-controls", resultsBox.id);
+    input.setAttribute("aria-expanded", "false");
+
+    resultsBox.setAttribute("role", "listbox");
+
+    // Open dropdown
+
+    function openResults() {
+      resultsBox.classList.add("open");
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    // Close dropdown
+
+    function closeResults() {
+      resultsBox.classList.remove("open");
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+    }
+
+    // Select an airport
+
+    function selectAirport(airport, unfocus = true) {
+      if (!airport) return;
+
+      input.value =
+        `${airport.city || airport.name} (${airport.code})`;
+
+      // Store airport data for future flight searches
+
+      input.dataset.airportCode = airport.code;
+      input.dataset.city = airport.city;
+      input.dataset.airportName = airport.name;
+      input.dataset.country = airport.country;
+
+      matches = [];
+
+      closeResults();
+
+      if (unfocus) {
+        input.blur();
+      }
+    }
+
+    // Highlight a suggestion
+
+    function updateHighlight() {
+      const options = resultsBox.querySelectorAll(
+        ".airport-result"
+      );
+
+      options.forEach((option, index) => {
+        const selected = index === highlightedIndex;
+
+        option.classList.toggle("highlighted", selected);
+
+        option.setAttribute(
+          "aria-selected",
+          String(selected)
+        );
+      });
+
+      const selected = options[highlightedIndex];
+
+      if (selected) {
+        input.setAttribute(
+          "aria-activedescendant",
+          selected.id
+        );
+
+        selected.scrollIntoView({
+          block: "nearest"
+        });
+      }
+    }
+
+    // Display loading or no results
+
+    function showMessage(message) {
+      const element = document.createElement("div");
+
+      element.className = "airport-message";
+      element.textContent = message;
+
+      resultsBox.replaceChildren(element);
+      openResults();
+    }
+
+    // Display matching airports
+
+    function renderResults() {
+
+      const query = input.value.trim();
+
+      matches = [];
+      highlightedIndex = 0;
+
+      resultsBox.replaceChildren();
+
+      if (!query || input.dataset.airportCode) {
+        closeResults();
+        return;
+      }
+
+      if (airportDataStatus === "loading") {
+        showMessage("Loading airports...");
+        return;
+      }
+
+      if (airportDataStatus === "error") {
+        showMessage("Airport database unavailable");
+        return;
+      }
+
+      matches = searchAirports(query);
+
+      if (matches.length === 0) {
+        showMessage("No airports found");
+        return;
+      }
+
+      matches.forEach((airport, index) => {
+
+        const option = document.createElement("button");
+
+        option.type = "button";
+        option.className = "airport-result";
+        option.id = `${inputId}-airport-${index}`;
+
+        option.setAttribute("role", "option");
+        option.tabIndex = -1;
+
+        // Plane icon
+
+        const icon = document.createElement("i");
+
+        icon.setAttribute("data-lucide", "plane");
+        icon.className = "icon";
+
+        // Airport details
+
+        const information = document.createElement("div");
+
+        information.className = "airport-information";
+
+        const city = document.createElement("span");
+
+        city.className = "airport-city";
+        city.textContent = airport.city || airport.name;
+
+        const name = document.createElement("span");
+
+        name.className = "airport-name";
+        name.textContent =
+          `${airport.name} · ${airport.country}`;
+
+        information.append(city, name);
+
+        // Airport code
+
+        const code = document.createElement("span");
+
+        code.className = "airport-code";
+        code.textContent = airport.code;
+
+        option.append(icon, information, code);
+
+        // Prevent input blur before selection
+
+        option.addEventListener("pointerdown", event => {
+          event.preventDefault();
+        });
+
+        // Select clicked airport
+
+        option.addEventListener("click", () => {
+          selectAirport(airport);
+        });
+
+        option.addEventListener("mouseenter", () => {
+          highlightedIndex = index;
+          updateHighlight();
+        });
+
+        resultsBox.appendChild(option);
+      });
+
+      openResults();
+      updateHighlight();
+
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // Search while typing
+
+    input.addEventListener("input", () => {
+
+      delete input.dataset.airportCode;
+      delete input.dataset.city;
+      delete input.dataset.airportName;
+      delete input.dataset.country;
+
+      renderResults();
+    });
+
+    // Show dropdown when focused
+
+    input.addEventListener("focus", () => {
+
+      if (input.dataset.airportCode) {
+        input.select();
+      } else {
+        renderResults();
+      }
+    });
+
+    // Automatically select first match
+    // when clicking outside the input
+
+    input.addEventListener("blur", () => {
+
+      if (
+        !input.dataset.airportCode &&
+        matches.length > 0
+      ) {
+        selectAirport(matches[0], false);
+      }
+
+      closeResults();
+    });
+
+    // Keyboard navigation
+
+    input.addEventListener("keydown", event => {
+
+      if (event.key === "Escape") {
+        matches = [];
+        closeResults();
+        return;
+      }
+
+      if (!matches.length) return;
+
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+
+        highlightedIndex =
+          (highlightedIndex + 1) % matches.length;
+
+        updateHighlight();
+      }
+
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+
+        highlightedIndex =
+          (highlightedIndex - 1 + matches.length)
+          % matches.length;
+
+        updateHighlight();
+      }
+
+      if (event.key === "Enter") {
+        event.preventDefault();
+
+        selectAirport(matches[highlightedIndex]);
+      }
+    });
+
+    // Refresh after database finishes loading
+
+    airportDataReady.then(() => {
+      if (document.activeElement === input) {
+        renderResults();
+      }
+    });
+
+  }
+
+  // Enable autocomplete on both inputs
+
+  setupAutocomplete("fromInput");
+  setupAutocomplete("toInput");
+
+})();
