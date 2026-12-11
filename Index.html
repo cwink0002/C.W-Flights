@@ -1,0 +1,322 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Find A Flight</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Lucide Icon Library -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <div class="page-layout">
+
+    <!-- Navigation Bar -->
+    <header>
+
+      <button type="button" class="nav-btn" id="exploreBtn">
+        Explore
+      </button>
+
+      <button type="button" class="nav-btn active" id="flightsBtn">
+        Flights
+      </button>
+
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+      <h1 class="search-heading">Find A Flight</h1>
+
+      <!-- Flight Search Bar -->
+      <form class="flight-search-bar" id="flightForm">
+
+        <input
+          type="text"
+          id="fromInput"
+          placeholder="Where from?"
+          aria-label="Departure city"
+          required
+        >
+
+        <span class="divider"></span>
+
+        <input
+          type="text"
+          id="toInput"
+          placeholder="Where to?"
+          aria-label="Destination city"
+          required
+        >
+
+        <span class="divider"></span>
+
+        <input
+          type="date"
+          id="dateInput"
+          aria-label="Departure date"
+          required
+        >
+
+        <button type="submit" class="search-btn">
+          Search
+        </button>
+
+      </form>
+
+      <!-- Flight Settings -->
+      <div class="flight-options">
+
+        <!-- Trip Type Dropdown -->
+        <div class="dropdown">
+
+          <button
+            type="button"
+            class="option-btn"
+            data-popup="tripPopup"
+            aria-controls="tripPopup"
+            aria-expanded="false"
+          >
+            <span id="tripType">Round trip</span>
+            <span class="chevron"></span>
+          </button>
+
+          <div class="dropdown-popup" id="tripPopup">
+
+            <button
+              type="button"
+              class="dropdown-option selected"
+              data-value="Round trip"
+            >
+              Round trip
+            </button>
+
+            <button
+              type="button"
+              class="dropdown-option"
+              data-value="One way"
+            >
+              One way
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Passenger Dropdown -->
+        <div class="dropdown">
+
+          <button
+            type="button"
+            class="option-btn"
+            data-popup="passengerPopup"
+            aria-controls="passengerPopup"
+            aria-expanded="false"
+          >
+            <span id="passengers">1 passenger</span>
+            <span class="chevron"></span>
+          </button>
+
+          <div
+            class="dropdown-popup passenger-popup"
+            id="passengerPopup"
+          >
+
+            <!-- Adults -->
+            <div class="passenger-row">
+
+              <div class="passenger-info">
+                <strong>Adults</strong>
+                <small>Ages 12 and above</small>
+              </div>
+
+              <div class="counter">
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  data-passenger="adults"
+                  data-change="-1"
+                  aria-label="Remove adult"
+                  disabled
+                >
+                  −
+                </button>
+
+                <span id="adultsCount">1</span>
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  data-passenger="adults"
+                  data-change="1"
+                  aria-label="Add adult"
+                >
+                  +
+                </button>
+
+              </div>
+
+            </div>
+
+            <!-- Children -->
+            <div class="passenger-row">
+
+              <div class="passenger-info">
+                <strong>Children</strong>
+                <small>Ages 2–11</small>
+              </div>
+
+              <div class="counter">
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  data-passenger="children"
+                  data-change="-1"
+                  aria-label="Remove child"
+                  disabled
+                >
+                  −
+                </button>
+
+                <span id="childrenCount">0</span>
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  data-passenger="children"
+                  data-change="1"
+                  aria-label="Add child"
+                >
+                  +
+                </button>
+
+              </div>
+
+            </div>
+
+            <!-- Infants -->
+            <div class="passenger-row">
+
+              <div class="passenger-info">
+                <strong>Infants</strong>
+                <small>Under 2 years old</small>
+              </div>
+
+              <div class="counter">
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  data-passenger="infants"
+                  data-change="-1"
+                  aria-label="Remove infant"
+                  disabled
+                >
+                  −
+                </button>
+
+                <span id="infantsCount">0</span>
+
+                <button
+                  type="button"
+                  class="counter-btn"
+                  data-passenger="infants"
+                  data-change="1"
+                  aria-label="Add infant"
+                >
+                  +
+                </button>
+
+              </div>
+
+            </div>
+
+            <!-- Confirm Passenger Selection -->
+            <button
+              type="button"
+              class="done-btn"
+              id="doneBtn"
+            >
+              Done
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- Cabin Class Dropdown -->
+        <div class="dropdown">
+
+          <button
+            type="button"
+            class="option-btn"
+            data-popup="cabinPopup"
+            aria-controls="cabinPopup"
+            aria-expanded="false"
+          >
+            <span id="cabinClass">Economy</span>
+            <span class="chevron"></span>
+          </button>
+
+          <div class="dropdown-popup" id="cabinPopup">
+
+            <button
+              type="button"
+              class="dropdown-option selected"
+              data-value="Economy"
+            >
+              Economy
+            </button>
+
+            <button
+              type="button"
+              class="dropdown-option"
+              data-value="Premium Economy"
+            >
+              Premium Economy
+            </button>
+
+            <button
+              type="button"
+              class="dropdown-option"
+              data-value="Business"
+            >
+              Business
+            </button>
+
+            <button
+              type="button"
+              class="dropdown-option"
+              data-value="Plus"
+            >
+              Plus
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; 2026 Find A Flight</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

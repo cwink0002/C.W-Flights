@@ -1,0 +1,503 @@
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --navy: #001f3f;
+  --navy-light: #163b5c;
+  --navy-hover: #244968;
+  --background: #f5f6f8;
+  --white: #ffffff;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  background-color: var(--background);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.page-layout {
+  display: grid;
+  grid-template-areas:
+    "header"
+    "main"
+    "footer";
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 120vh;
+}
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+header {
+  grid-area: header;
+  background-color: var(--navy);
+  color: white;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 10;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: rgba(255, 255, 255, 0.15);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: bold;
+  transition: background-color 0.15s ease;
+}
+
+.nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.nav-btn.active {
+  background-color: white;
+  color: var(--navy);
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 10%;
+}
+
+.search-heading {
+  font-size: 36px;
+  color: var(--navy);
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+/* =========================
+   SEARCH BAR
+========================= */
+
+.flight-search-bar {
+  background-color: #e2e4e8;
+  width: 100%;
+  max-width: 720px;
+  height: 60px;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  padding: 6px 8px 6px 24px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+}
+
+.flight-search-bar input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  color: #1a1a1a;
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+
+.flight-search-bar input::placeholder {
+  color: #666666;
+}
+
+.flight-search-bar input[type="date"] {
+  min-width: 115px;
+}
+
+.divider {
+  width: 1px;
+  height: 28px;
+  background-color: #c2c5cc;
+  margin: 0 12px;
+  flex-shrink: 0;
+}
+
+.search-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--navy);
+  color: white;
+  border: none;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  font-size: 15px;
+  font-weight: bold;
+  margin-left: 12px;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.search-btn:hover {
+  background-color: #003366;
+}
+
+/* =========================
+   FLIGHT OPTION BUTTONS
+========================= */
+
+.flight-options {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  width: 100%;
+  max-width: 720px;
+  margin-top: 16px;
+}
+
+.dropdown {
+  position: relative;
+}
+
+.option-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 12px 16px;
+  background-color: var(--navy);
+  color: white;
+  border: 1px solid #284966;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+  transition: background-color 0.15s ease,
+              box-shadow 0.15s ease;
+}
+
+.option-btn:hover {
+  background-color: var(--navy-light);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
+}
+
+.option-btn.open {
+  background-color: var(--navy-hover);
+}
+
+/* =========================
+   DROPDOWN ARROWS
+========================= */
+
+.chevron {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid white;
+  border-bottom: 2px solid white;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+.option-btn.open .chevron {
+  transform: translateY(2px) rotate(225deg);
+}
+
+/* =========================
+   POPUP BOXES
+========================= */
+
+.dropdown-popup {
+  display: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 210px;
+  padding: 8px;
+  background-color: var(--navy);
+  color: white;
+  border: 1px solid #284966;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30),
+              0 3px 8px rgba(0, 0, 0, 0.18);
+  z-index: 100;
+}
+
+.dropdown-popup.open {
+  display: block;
+  animation: popupAppear 0.16s ease-out;
+}
+
+@keyframes popupAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* =========================
+   DROPDOWN OPTIONS
+========================= */
+
+.dropdown-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  background-color: transparent;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.dropdown-option:hover {
+  background-color: var(--navy-light);
+}
+
+.dropdown-option.selected {
+  background-color: var(--navy-hover);
+}
+
+.dropdown-option.selected::after {
+  content: "\2713";
+  margin-left: auto;
+  color: #a8d5ff;
+}
+
+/* =========================
+   PASSENGER POPUP
+========================= */
+
+.passenger-popup {
+  min-width: 320px;
+  padding: 16px;
+}
+
+.passenger-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #284966;
+}
+
+.passenger-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+
+.passenger-info strong {
+  font-size: 14px;
+  color: white;
+}
+
+.passenger-info small {
+  font-size: 11px;
+  color: #a4b5c7;
+}
+
+/* =========================
+   PASSENGER COUNTERS
+========================= */
+
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.counter span {
+  min-width: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+
+.counter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background-color: var(--navy-light);
+  color: white;
+  border: 1px solid #507392;
+  border-radius: 4px;
+  font-size: 20px;
+  transition: background-color 0.15s ease;
+}
+
+.counter-btn:hover:not(:disabled) {
+  background-color: #345f85;
+}
+
+.counter-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* =========================
+   DONE BUTTON
+========================= */
+
+.done-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: white;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: bold;
+  transition: background-color 0.15s ease;
+}
+
+.done-btn:hover {
+  background-color: #dce9f5;
+}
+
+/* =========================
+   ICONS
+========================= */
+
+.icon,
+.lucide {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+
+.flight-search-bar > .icon,
+.flight-search-bar > .lucide {
+  color: var(--navy);
+  margin-right: 8px;
+}
+
+.passenger-row > .icon,
+.passenger-row > .lucide {
+  width: 21px;
+  height: 21px;
+  color: #a8c5df;
+}
+
+.counter-btn .icon,
+.counter-btn .lucide {
+  width: 16px;
+  height: 16px;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #739ed1;
+  outline-offset: 3px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+footer {
+  grid-area: footer;
+  background-color: #808080;
+  color: white;
+  padding: 16px;
+  text-align: center;
+  min-height: 50px;
+}
+
+/* =========================
+   MOBILE RESPONSIVENESS
+========================= */
+
+@media (max-width: 600px) {
+  main {
+    padding: 20px 16px;
+  }
+
+  .flight-search-bar {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .flight-search-bar input {
+    flex: 1 1 75%;
+    width: auto;
+    min-width: 0;
+    height: 32px;
+  }
+
+  .flight-search-bar .divider {
+    display: none;
+  }
+
+  .search-btn {
+    width: 100%;
+    margin-left: 0;
+    border-radius: 6px;
+  }
+
+  .flight-options {
+    gap: 8px;
+  }
+
+  .option-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .passenger-popup {
+    min-width: 0;
+    width: min(320px, calc(100vw - 32px));
+  }
+}
