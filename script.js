@@ -12,7 +12,9 @@ const passengerCounts = {
   infants: 0
 };
 
-// Navigation
+// =========================================
+// NAVIGATION
+// =========================================
 
 exploreBtn.addEventListener("click", () => {
   exploreBtn.classList.add("active");
@@ -24,55 +26,9 @@ flightsBtn.addEventListener("click", () => {
   exploreBtn.classList.remove("active");
 });
 
-// Close all dropdowns
-
-function closePopups() {
-  popups.forEach(popup => {
-    popup.classList.remove("open");
-  });
-
-  optionButtons.forEach(button => {
-    button.classList.remove("open");
-    button.setAttribute("aria-expanded", "false");
-  });
-}
-
-// Open dropdowns
-
-optionButtons.forEach(button => {
-  button.addEventListener("click", event => {
-    event.stopPropagation();
-
-    const popup = document.getElementById(button.dataset.popup);
-    const wasOpen = popup.classList.contains("open");
-
-    closePopups();
-
-    if (!wasOpen) {
-      popup.classList.add("open");
-      button.classList.add("open");
-      button.setAttribute("aria-expanded", "true");
-    }
-  });
-});
-
-// Prevent clicks inside popups from closing them
-
-popups.forEach(popup => {
-  popup.addEventListener("click", event => {
-    event.stopPropagation();
-  });
-});
-
-document.addEventListener("click", closePopups);
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    closePopups();
-  }
-});
-
-// Icons for trip types and cabin classes
+// =========================================
+// ICON SYSTEM
+// =========================================
 
 const optionIcons = {
   "Round trip": "arrow-left-right",
@@ -100,44 +56,107 @@ function addIcon(element, name) {
 
 function refreshIcons() {
   if (window.lucide) {
-    lucide.createIcons();
+    window.lucide.createIcons();
   }
 }
 
-// Select trip type or cabin class
+// =========================================
+// DROPDOWN SYSTEM
+// =========================================
 
-document.querySelectorAll(".dropdown-option").forEach(option => {
-  option.addEventListener("click", () => {
-    const popup = option.closest(".dropdown-popup");
-    const dropdown = option.closest(".dropdown");
-    const button = dropdown.querySelector(".option-btn");
-    const value = option.dataset.value;
+function closePopups() {
+  popups.forEach(popup => {
+    popup.classList.remove("open");
+  });
 
-    popup.querySelectorAll(".dropdown-option").forEach(item => {
-      item.classList.remove("selected");
-    });
+  optionButtons.forEach(button => {
+    button.classList.remove("open");
+    button.setAttribute("aria-expanded", "false");
+  });
+}
 
-    option.classList.add("selected");
+optionButtons.forEach(button => {
+  button.addEventListener("click", event => {
+    event.stopPropagation();
 
-    const label = button.querySelector("span:not(.chevron)");
-    label.textContent = value;
+    const popup = document.getElementById(
+      button.dataset.popup
+    );
 
-    const oldIcon = button.querySelector(".icon");
+    const wasOpen = popup.classList.contains("open");
 
-    if (oldIcon) {
-      oldIcon.remove();
-    }
-
-    addIcon(button, optionIcons[value]);
-
-    refreshIcons();
     closePopups();
+
+    if (!wasOpen) {
+      popup.classList.add("open");
+      button.classList.add("open");
+      button.setAttribute("aria-expanded", "true");
+    }
   });
 });
 
-// Passenger counters
+popups.forEach(popup => {
+  popup.addEventListener("click", event => {
+    event.stopPropagation();
+  });
+});
+
+document.addEventListener("click", closePopups);
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closePopups();
+  }
+});
+
+// =========================================
+// TRIP AND CABIN SELECTION
+// =========================================
+
+document.querySelectorAll(".dropdown-option")
+  .forEach(option => {
+
+    option.addEventListener("click", () => {
+
+      const popup = option.closest(".dropdown-popup");
+      const dropdown = option.closest(".dropdown");
+      const button = dropdown.querySelector(".option-btn");
+      const value = option.dataset.value;
+
+      popup.querySelectorAll(".dropdown-option")
+        .forEach(item => {
+          item.classList.remove("selected");
+        });
+
+      option.classList.add("selected");
+
+      const label = button.querySelector(
+        "span:not(.chevron)"
+      );
+
+      label.textContent = value;
+
+      const oldIcon = button.querySelector(".icon, .lucide");
+
+      if (oldIcon) {
+        oldIcon.remove();
+      }
+
+      addIcon(button, optionIcons[value]);
+
+      refreshIcons();
+      closePopups();
+
+    });
+
+  });
+
+// =========================================
+// PASSENGER COUNTERS
+// =========================================
 
 function updatePassengers() {
+
   Object.keys(passengerCounts).forEach(type => {
     document.getElementById(type + "Count").textContent =
       passengerCounts[type];
@@ -151,40 +170,51 @@ function updatePassengers() {
   document.getElementById("passengers").textContent =
     `${total} passenger${total === 1 ? "" : "s"}`;
 
-  document.querySelectorAll(".counter-btn").forEach(button => {
-    const type = button.dataset.passenger;
-    const change = Number(button.dataset.change);
-    const minimum = type === "adults" ? 1 : 0;
+  document.querySelectorAll(".counter-btn")
+    .forEach(button => {
 
-    button.disabled =
-      change === -1 && passengerCounts[type] <= minimum;
-  });
+      const type = button.dataset.passenger;
+      const change = Number(button.dataset.change);
+
+      const minimum = type === "adults" ? 1 : 0;
+
+      button.disabled =
+        change === -1 &&
+        passengerCounts[type] <= minimum;
+
+    });
 }
 
-document.querySelectorAll(".counter-btn").forEach(button => {
-  button.addEventListener("click", () => {
-    const type = button.dataset.passenger;
-    const change = Number(button.dataset.change);
-    const minimum = type === "adults" ? 1 : 0;
+document.querySelectorAll(".counter-btn")
+  .forEach(button => {
 
-    passengerCounts[type] = Math.max(
-      minimum,
-      passengerCounts[type] + change
-    );
+    button.addEventListener("click", () => {
 
-    updatePassengers();
+      const type = button.dataset.passenger;
+      const change = Number(button.dataset.change);
+
+      const minimum = type === "adults" ? 1 : 0;
+
+      passengerCounts[type] = Math.max(
+        minimum,
+        passengerCounts[type] + change
+      );
+
+      updatePassengers();
+
+    });
+
   });
-});
 
 document.getElementById("doneBtn")
   .addEventListener("click", closePopups);
 
-// Navigation icons
+// =========================================
+// INITIALIZE INTERFACE ICONS
+// =========================================
 
 addIcon(exploreBtn, "compass");
 addIcon(flightsBtn, "plane");
-
-// Search bar icons
 
 document.getElementById("fromInput")
   .before(createIcon("plane-takeoff"));
@@ -195,9 +225,10 @@ document.getElementById("toInput")
 document.getElementById("dateInput")
   .before(createIcon("calendar-days"));
 
-addIcon(document.querySelector(".search-btn"), "search");
-
-// Dropdown button icons
+addIcon(
+  document.querySelector(".search-btn"),
+  "search"
+);
 
 addIcon(
   document.querySelector('[data-popup="tripPopup"]'),
@@ -214,563 +245,987 @@ addIcon(
   "armchair"
 );
 
-// Dropdown option icons
+document.querySelectorAll(".dropdown-option")
+  .forEach(option => {
+    addIcon(option, optionIcons[option.dataset.value]);
+  });
 
-document.querySelectorAll(".dropdown-option").forEach(option => {
-  addIcon(option, optionIcons[option.dataset.value]);
-});
+const passengerIcons = [
+  "user",
+  "accessibility",
+  "baby"
+];
 
-// Passenger category icons
+document.querySelectorAll(".passenger-row")
+  .forEach((row, index) => {
+    addIcon(row, passengerIcons[index]);
+  });
 
-const passengerIcons = ["user", "accessibility", "baby"];
+document.querySelectorAll(".counter-btn")
+  .forEach(button => {
 
-document.querySelectorAll(".passenger-row").forEach((row, index) => {
-  addIcon(row, passengerIcons[index]);
-});
+    const change = Number(button.dataset.change);
 
-// Plus and minus icons
+    // Preserve text if the icon library is unavailable.
 
-document.querySelectorAll(".counter-btn").forEach(button => {
-  const change = Number(button.dataset.change);
+    if (window.lucide) {
+      button.textContent = "";
+      addIcon(button, change === 1 ? "plus" : "minus");
+    }
 
-  button.textContent = "";
-
-  addIcon(button, change === 1 ? "plus" : "minus");
-});
+  });
 
 addIcon(document.getElementById("doneBtn"), "check");
-
-// Initialize
 
 updatePassengers();
 refreshIcons();
 
-// Search form
-
-flightForm.addEventListener("submit", event => {
-  event.preventDefault();
-
-  const trip = document.getElementById("tripType").textContent;
-  const cabin = document.getElementById("cabinClass").textContent;
-
-  const from = document.getElementById("fromInput").value;
-  const to = document.getElementById("toInput").value;
-  const date = document.getElementById("dateInput").value;
-
-  alert(
-    `${trip} | ${cabin}\n` +
-    `${from} → ${to}\n` +
-    `Departure: ${date}\n\n` +
-    `Adults: ${passengerCounts.adults}\n` +
-    `Children: ${passengerCounts.children}\n` +
-    `Infants: ${passengerCounts.infants}`
-  );
-});
-
-
 // =========================================
-// AIRPORT AUTOCOMPLETE SYSTEM
+// AIRPORT DATABASE
 // =========================================
 
-(() => {
+let airports = [];
+let airportDataStatus = "loading";
 
-  let airports = [];
-  let airportDataStatus = "loading";
+const MAX_AIRPORT_RESULTS = 20;
 
-  // Convert CSV into rows
+// Additional metropolitan area names.
+// Multiple airports can serve the same city.
 
-  function parseCSV(text) {
-    const rows = [];
+const airportAliases = {
 
-    let row = [];
-    let field = "";
-    let quoted = false;
+  LAX: "Los Angeles LA Hollywood",
+  BUR: "Los Angeles Burbank Hollywood",
+  LGB: "Los Angeles Long Beach",
+  SNA: "Los Angeles Orange County Anaheim",
+  ONT: "Los Angeles Ontario Inland Empire",
 
-    for (let i = 0; i < text.length; i++) {
-      const char = text[i];
+  JFK: "New York NYC Manhattan",
+  LGA: "New York NYC Manhattan",
+  EWR: "New York NYC Newark Manhattan",
 
-      if (char === '"') {
-        if (quoted && text[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else {
-          quoted = !quoted;
-        }
-      } else if (char === "," && !quoted) {
-        row.push(field);
-        field = "";
-      } else if (char === "\n" && !quoted) {
-        row.push(field);
-        rows.push(row);
-        row = [];
-        field = "";
-      } else if (char !== "\r") {
-        field += char;
+  SFO: "San Francisco Bay Area",
+  OAK: "San Francisco Oakland Bay Area",
+  SJC: "San Francisco San Jose Silicon Valley",
+
+  LHR: "London Heathrow",
+  LGW: "London Gatwick",
+  STN: "London Stansted",
+  LTN: "London Luton",
+  LCY: "London City",
+  SEN: "London Southend",
+
+  CDG: "Paris Charles de Gaulle",
+  ORY: "Paris Orly",
+  BVA: "Paris Beauvais",
+
+  NRT: "Tokyo Narita",
+  HND: "Tokyo Haneda",
+
+  ICN: "Seoul Incheon",
+  GMP: "Seoul Gimpo",
+
+  PVG: "Shanghai Pudong",
+  SHA: "Shanghai Hongqiao",
+
+  PEK: "Beijing Peking",
+  PKX: "Beijing Daxing",
+
+  SVO: "Moscow Moskva Sheremetyevo",
+  DME: "Moscow Moskva Domodedovo",
+  VKO: "Moscow Moskva Vnukovo",
+  ZIA: "Moscow Zhukovsky",
+
+  LED: "Saint Petersburg St Petersburg Leningrad",
+
+  IST: "Istanbul Constantinople",
+  SAW: "Istanbul Sabiha Gokcen",
+
+  DXB: "Dubai",
+  DWC: "Dubai Al Maktoum",
+
+  FCO: "Rome Roma Fiumicino",
+  CIA: "Rome Roma Ciampino",
+
+  MXP: "Milan Milano Malpensa",
+  LIN: "Milan Milano Linate",
+  BGY: "Milan Bergamo",
+
+  IAD: "Washington DC Dulles",
+  DCA: "Washington DC Reagan National",
+  BWI: "Washington DC Baltimore",
+
+  ORD: "Chicago O Hare",
+  MDW: "Chicago Midway",
+
+  HOU: "Houston Hobby",
+  IAH: "Houston Intercontinental",
+
+  DFW: "Dallas Fort Worth",
+  DAL: "Dallas Love Field",
+
+  BKK: "Bangkok Suvarnabhumi",
+  DMK: "Bangkok Don Mueang",
+
+  KIX: "Osaka Kansai",
+  ITM: "Osaka Itami",
+
+  MEL: "Melbourne Tullamarine",
+  AVV: "Melbourne Avalon"
+
+};
+
+// =========================================
+// CSV PARSER
+// =========================================
+
+function parseCSV(text) {
+
+  const rows = [];
+
+  let row = [];
+  let field = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+
+    const char = text[i];
+
+    if (char === '"') {
+
+      if (quoted && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else {
+        quoted = !quoted;
       }
-    }
 
-    if (field.length || row.length) {
+    } else if (char === "," && !quoted) {
+
+      row.push(field);
+      field = "";
+
+    } else if (char === "\n" && !quoted) {
+
       row.push(field);
       rows.push(row);
+
+      row = [];
+      field = "";
+
+    } else if (char !== "\r") {
+
+      field += char;
+
     }
 
-    return rows;
   }
 
-  // Normalize search text
-
-  function normalize(text) {
-    return text
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim();
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
   }
 
-  // Load airport database
+  return rows;
 
-  async function loadAirports() {
-    try {
-      const response = await fetch("./airports.csv");
+}
 
-      if (!response.ok) {
-        throw new Error("Airport database not found");
+// =========================================
+// NORMALIZE SEARCH TEXT
+// =========================================
+
+function normalize(text) {
+
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+}
+
+// =========================================
+// LOAD AIRPORT CSV
+// =========================================
+
+async function loadAirports() {
+
+  try {
+
+    const response = await fetch("./airports.csv");
+
+    if (!response.ok) {
+      throw new Error(
+        `Airport database HTTP error: ${response.status}`
+      );
+    }
+
+    const csv = await response.text();
+    const rows = parseCSV(csv);
+    const headers = rows.shift();
+
+    if (!headers) {
+      throw new Error("Airport database is empty");
+    }
+
+    const columns = {};
+
+    headers.forEach((header, index) => {
+      columns[header.replace(/^\uFEFF/, "").trim()] = index;
+    });
+
+    if (
+      columns.iata_code === undefined ||
+      columns.name === undefined
+    ) {
+      throw new Error("Invalid airport CSV format");
+    }
+
+    airports = rows
+
+      .map(row => ({
+
+        city: row[columns.municipality] || "",
+        name: row[columns.name] || "",
+        code: (row[columns.iata_code] || "").toUpperCase(),
+        icao: row[columns.icao_code] || "",
+        ident: row[columns.ident] || "",
+        country: row[columns.iso_country] || "",
+        region: row[columns.iso_region] || "",
+        type: row[columns.type] || "",
+        scheduled: row[columns.scheduled_service] || "",
+        keywords: row[columns.keywords] || ""
+
+      }))
+
+      // Include all airports with valid IATA codes.
+      // Do not restrict to scheduled passenger service.
+
+      .filter(airport =>
+        /^[A-Z]{3}$/.test(airport.code) &&
+        airport.type !== "closed_airport"
+      )
+
+      .map(airport => ({
+
+        ...airport,
+
+        searchCity: normalize(airport.city),
+        searchName: normalize(airport.name),
+        searchCode: normalize(airport.code),
+        searchICAO: normalize(airport.icao || airport.ident),
+        searchKeywords: normalize(airport.keywords),
+
+        searchAliases: normalize(
+          airportAliases[airport.code] || ""
+        ),
+
+        searchCountry: normalize(airport.country)
+
+      }));
+
+    if (airports.length === 0) {
+      throw new Error("No valid airports found in CSV");
+    }
+
+    airportDataStatus = "ready";
+
+    console.log(
+      `Airport database loaded: ${airports.length} airports`
+    );
+
+    console.log(
+      `Total CSV records: ${rows.length}`
+    );
+
+  } catch (error) {
+
+    airportDataStatus = "error";
+
+    console.error(
+      "Airport database error:",
+      error
+    );
+
+  }
+
+}
+
+const airportDataReady = loadAirports();
+
+// =========================================
+// AIRPORT SEARCH ENGINE
+// =========================================
+
+function searchAirports(query) {
+
+  query = normalize(query);
+
+  if (!query) return [];
+
+  const words = query.split(" ");
+
+  return airports
+
+    .map(airport => {
+
+      let score = 0;
+
+      // Exact IATA airport code
+
+      if (airport.searchCode === query) {
+        score = 2000;
       }
 
-      const csv = await response.text();
-      const rows = parseCSV(csv);
-      const headers = rows.shift();
+      // Exact ICAO airport code
 
-      const columns = {};
+      else if (airport.searchICAO === query) {
+        score = 1900;
+      }
 
-      headers.forEach((header, index) => {
-        columns[header.trim()] = index;
-      });
+      // Exact municipality
 
-      airports = rows
-        .map(row => ({
-          city: row[columns.municipality] || "",
-          name: row[columns.name] || "",
-          code: row[columns.iata_code] || "",
-          country: row[columns.iso_country] || "",
-          type: row[columns.type] || "",
-          scheduled: row[columns.scheduled_service]
-        }))
-        .filter(airport =>
-          airport.code &&
-          airport.scheduled === "yes" &&
-          ["large_airport",
-           "medium_airport",
-           "small_airport"].includes(airport.type)
-        )
-        .map(airport => ({
-          ...airport,
-          searchCity: normalize(airport.city),
-          searchName: normalize(airport.name),
-          searchCode: normalize(airport.code)
-        }));
+      else if (airport.searchCity === query) {
+        score = 1500;
+      }
 
-      airportDataStatus = "ready";
+      // Metropolitan area aliases
 
-      console.log(
-        `Loaded ${airports.length} airports`
+      else if (
+        airport.searchAliases === query ||
+        airport.searchAliases.startsWith(query)
+      ) {
+        score = 1450;
+      }
+
+      // City starts with search
+
+      else if (airport.searchCity.startsWith(query)) {
+        score = 1300;
+      }
+
+      // Exact airport name
+
+      else if (airport.searchName === query) {
+        score = 1250;
+      }
+
+      // Airport name starts with search
+
+      else if (airport.searchName.startsWith(query)) {
+        score = 1100;
+      }
+
+      // Airport code starts with search
+
+      else if (airport.searchCode.startsWith(query)) {
+        score = 1000;
+      }
+
+      // City contains search
+
+      else if (airport.searchCity.includes(query)) {
+        score = 900;
+      }
+
+      // Alias contains search
+
+      else if (airport.searchAliases.includes(query)) {
+        score = 850;
+      }
+
+      // Airport name contains search
+
+      else if (airport.searchName.includes(query)) {
+        score = 800;
+      }
+
+      // Alternative names and keywords
+
+      else if (airport.searchKeywords.includes(query)) {
+        score = 700;
+      }
+
+      // Match multiple search words
+
+      else {
+
+        const combined = [
+
+          airport.searchCity,
+          airport.searchName,
+          airport.searchCode,
+          airport.searchICAO,
+          airport.searchAliases,
+          airport.searchKeywords,
+          airport.searchCountry
+
+        ].join(" ");
+
+        if (words.every(word => combined.includes(word))) {
+          score = 500;
+        }
+
+      }
+
+      // Prioritize major commercial airports.
+
+      if (score > 0) {
+
+        if (airport.type === "large_airport") {
+          score += 60;
+        }
+
+        else if (airport.type === "medium_airport") {
+          score += 30;
+        }
+
+        if (airport.scheduled === "yes") {
+          score += 40;
+        }
+
+      }
+
+      return {
+        airport,
+        score
+      };
+
+    })
+
+    .filter(result => result.score > 0)
+
+    .sort((a, b) => b.score - a.score)
+
+    .slice(0, MAX_AIRPORT_RESULTS)
+
+    .map(result => result.airport);
+
+}
+
+// =========================================
+// AUTOCOMPLETE SYSTEM
+// =========================================
+
+function setupAutocomplete(inputId) {
+
+  const input = document.getElementById(inputId);
+
+  if (!input) return;
+
+  let matches = [];
+  let highlightedIndex = 0;
+
+  input.autocomplete = "off";
+  input.spellcheck = false;
+
+  // Wrap the existing input.
+
+  const wrapper = document.createElement("div");
+
+  wrapper.className = "airport-field";
+
+  input.before(wrapper);
+  wrapper.appendChild(input);
+
+  // Create dropdown container.
+
+  const resultsBox = document.createElement("div");
+
+  resultsBox.className = "airport-results";
+  resultsBox.id = inputId + "Results";
+
+  wrapper.appendChild(resultsBox);
+
+  // Accessibility
+
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-controls", resultsBox.id);
+  input.setAttribute("aria-expanded", "false");
+
+  resultsBox.setAttribute("role", "listbox");
+
+  // =======================================
+  // OPEN AND CLOSE RESULTS
+  // =======================================
+
+  function openResults() {
+
+    closePopups();
+
+    resultsBox.classList.add("open");
+
+    input.setAttribute(
+      "aria-expanded",
+      "true"
+    );
+
+  }
+
+  function closeResults() {
+
+    resultsBox.classList.remove("open");
+
+    input.setAttribute(
+      "aria-expanded",
+      "false"
+    );
+
+    input.removeAttribute("aria-activedescendant");
+
+  }
+
+  // =======================================
+  // SELECT AIRPORT
+  // =======================================
+
+  function selectAirport(airport, unfocus = true) {
+
+    if (!airport) return;
+
+    input.value =
+      `${airport.city || airport.name} (${airport.code})`;
+
+    input.dataset.airportCode = airport.code;
+    input.dataset.airportName = airport.name;
+    input.dataset.city = airport.city;
+    input.dataset.country = airport.country;
+
+    input.setCustomValidity("");
+
+    matches = [];
+
+    closeResults();
+
+    if (unfocus) {
+      input.blur();
+    }
+
+  }
+
+  // =======================================
+  // HIGHLIGHT RESULTS
+  // =======================================
+
+  function updateHighlight(scroll = false) {
+
+    const options = resultsBox.querySelectorAll(
+      ".airport-result"
+    );
+
+    options.forEach((option, index) => {
+
+      const selected = index === highlightedIndex;
+
+      option.classList.toggle(
+        "highlighted",
+        selected
       );
 
-    } catch (error) {
-      airportDataStatus = "error";
-      console.error("Airport database error:", error);
+      option.setAttribute(
+        "aria-selected",
+        String(selected)
+      );
+
+    });
+
+    const selected = options[highlightedIndex];
+
+    if (selected) {
+
+      input.setAttribute(
+        "aria-activedescendant",
+        selected.id
+      );
+
+      if (scroll) {
+
+        const boxRect = resultsBox.getBoundingClientRect();
+        const itemRect = selected.getBoundingClientRect();
+
+        if (itemRect.bottom > boxRect.bottom) {
+
+          resultsBox.scrollTop +=
+            itemRect.bottom - boxRect.bottom;
+
+        } else if (itemRect.top < boxRect.top) {
+
+          resultsBox.scrollTop -=
+            boxRect.top - itemRect.top;
+
+        }
+
+      }
+
     }
+
   }
 
-  const airportDataReady = loadAirports();
+  // =======================================
+  // STATUS MESSAGE
+  // =======================================
 
-  // =========================================
-  // SEARCH AND RANK AIRPORTS
-  // =========================================
+  function showMessage(message) {
 
-  function searchAirports(query) {
-    query = normalize(query);
+    const element = document.createElement("div");
 
-    if (!query) return [];
+    element.className = "airport-message";
+    element.textContent = message;
 
-    return airports
-      .map(airport => {
-        let score = 0;
+    resultsBox.replaceChildren(element);
 
-        // Exact airport code
+    openResults();
 
-        if (airport.searchCode === query) {
-          score = 1000;
-        }
-
-        // Exact city
-
-        else if (airport.searchCity === query) {
-          score = 900;
-        }
-
-        // City starts with query
-
-        else if (airport.searchCity.startsWith(query)) {
-          score = 800;
-        }
-
-        // Airport code starts with query
-
-        else if (airport.searchCode.startsWith(query)) {
-          score = 700;
-        }
-
-        // City contains query
-
-        else if (airport.searchCity.includes(query)) {
-          score = 600;
-        }
-
-        // Airport name contains query
-
-        else if (airport.searchName.includes(query)) {
-          score = 400;
-        }
-
-        // Prioritize larger airports
-
-        if (score > 0) {
-          if (airport.type === "large_airport") {
-            score += 30;
-          } else if (airport.type === "medium_airport") {
-            score += 15;
-          }
-        }
-
-        return { airport, score };
-      })
-      .filter(result => result.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 7)
-      .map(result => result.airport);
   }
 
-  // =========================================
-  // CREATE AUTOCOMPLETE FOR AN INPUT
-  // =========================================
+  // =======================================
+  // RENDER RESULTS
+  // =======================================
 
-  function setupAutocomplete(inputId) {
+  function renderResults() {
 
-    const input = document.getElementById(inputId);
+    const query = input.value.trim();
 
-    if (!input) return;
+    matches = [];
+    highlightedIndex = 0;
 
-    let matches = [];
-    let highlightedIndex = 0;
+    resultsBox.replaceChildren();
+    resultsBox.scrollTop = 0;
 
-    input.autocomplete = "off";
-
-    // Create wrapper
-
-    const wrapper = document.createElement("div");
-    wrapper.className = "airport-field";
-
-    input.before(wrapper);
-    wrapper.appendChild(input);
-
-    // Create dropdown
-
-    const resultsBox = document.createElement("div");
-
-    resultsBox.className = "airport-results";
-    resultsBox.id = inputId + "Results";
-
-    wrapper.appendChild(resultsBox);
-
-    // Accessibility
-
-    input.setAttribute("role", "combobox");
-    input.setAttribute("aria-autocomplete", "list");
-    input.setAttribute("aria-controls", resultsBox.id);
-    input.setAttribute("aria-expanded", "false");
-
-    resultsBox.setAttribute("role", "listbox");
-
-    // Open dropdown
-
-    function openResults() {
-      resultsBox.classList.add("open");
-      input.setAttribute("aria-expanded", "true");
-    }
-
-    // Close dropdown
-
-    function closeResults() {
-      resultsBox.classList.remove("open");
-      input.setAttribute("aria-expanded", "false");
-      input.removeAttribute("aria-activedescendant");
-    }
-
-    // Select an airport
-
-    function selectAirport(airport, unfocus = true) {
-      if (!airport) return;
-
-      input.value =
-        `${airport.city || airport.name} (${airport.code})`;
-
-      // Store airport data for future flight searches
-
-      input.dataset.airportCode = airport.code;
-      input.dataset.city = airport.city;
-      input.dataset.airportName = airport.name;
-      input.dataset.country = airport.country;
-
-      matches = [];
+    if (!query || input.dataset.airportCode) {
 
       closeResults();
+      return;
 
-      if (unfocus) {
-        input.blur();
-      }
     }
 
-    // Highlight a suggestion
+    if (airportDataStatus === "loading") {
 
-    function updateHighlight() {
-      const options = resultsBox.querySelectorAll(
-        ".airport-result"
+      showMessage("Loading airports...");
+      return;
+
+    }
+
+    if (airportDataStatus === "error") {
+
+      showMessage("Airport database unavailable");
+      return;
+
+    }
+
+    matches = searchAirports(query);
+
+    if (matches.length === 0) {
+
+      showMessage("No airports found");
+      return;
+
+    }
+
+    matches.forEach((airport, index) => {
+
+      const option = document.createElement("button");
+
+      option.type = "button";
+      option.className = "airport-result";
+      option.id = `${inputId}-airport-${index}`;
+
+      option.setAttribute("role", "option");
+      option.tabIndex = -1;
+
+      // Airport icon
+
+      const icon = createIcon("plane");
+
+      // Airport information
+
+      const information = document.createElement("div");
+
+      information.className = "airport-information";
+
+      const city = document.createElement("span");
+
+      city.className = "airport-city";
+      city.textContent = airport.city || airport.name;
+
+      const name = document.createElement("span");
+
+      name.className = "airport-name";
+
+      name.textContent =
+        `${airport.name} · ${airport.country}`;
+
+      information.append(city, name);
+
+      // IATA code
+
+      const code = document.createElement("span");
+
+      code.className = "airport-code";
+      code.textContent = airport.code;
+
+      option.append(
+        icon,
+        information,
+        code
       );
 
-      options.forEach((option, index) => {
-        const selected = index === highlightedIndex;
+      // Prevent blur before clicking a result.
 
-        option.classList.toggle("highlighted", selected);
+      option.addEventListener("pointerdown", event => {
 
-        option.setAttribute(
-          "aria-selected",
-          String(selected)
-        );
+        event.preventDefault();
+
       });
 
-      const selected = options[highlightedIndex];
+      // Select a specific airport.
 
-      if (selected) {
-        input.setAttribute(
-          "aria-activedescendant",
-          selected.id
-        );
+      option.addEventListener("click", () => {
 
-        selected.scrollIntoView({
-          block: "nearest"
-        });
-      }
-    }
+        selectAirport(airport);
 
-    // Display loading or no results
-
-    function showMessage(message) {
-      const element = document.createElement("div");
-
-      element.className = "airport-message";
-      element.textContent = message;
-
-      resultsBox.replaceChildren(element);
-      openResults();
-    }
-
-    // Display matching airports
-
-    function renderResults() {
-
-      const query = input.value.trim();
-
-      matches = [];
-      highlightedIndex = 0;
-
-      resultsBox.replaceChildren();
-
-      if (!query || input.dataset.airportCode) {
-        closeResults();
-        return;
-      }
-
-      if (airportDataStatus === "loading") {
-        showMessage("Loading airports...");
-        return;
-      }
-
-      if (airportDataStatus === "error") {
-        showMessage("Airport database unavailable");
-        return;
-      }
-
-      matches = searchAirports(query);
-
-      if (matches.length === 0) {
-        showMessage("No airports found");
-        return;
-      }
-
-      matches.forEach((airport, index) => {
-
-        const option = document.createElement("button");
-
-        option.type = "button";
-        option.className = "airport-result";
-        option.id = `${inputId}-airport-${index}`;
-
-        option.setAttribute("role", "option");
-        option.tabIndex = -1;
-
-        // Plane icon
-
-        const icon = document.createElement("i");
-
-        icon.setAttribute("data-lucide", "plane");
-        icon.className = "icon";
-
-        // Airport details
-
-        const information = document.createElement("div");
-
-        information.className = "airport-information";
-
-        const city = document.createElement("span");
-
-        city.className = "airport-city";
-        city.textContent = airport.city || airport.name;
-
-        const name = document.createElement("span");
-
-        name.className = "airport-name";
-        name.textContent =
-          `${airport.name} · ${airport.country}`;
-
-        information.append(city, name);
-
-        // Airport code
-
-        const code = document.createElement("span");
-
-        code.className = "airport-code";
-        code.textContent = airport.code;
-
-        option.append(icon, information, code);
-
-        // Prevent input blur before selection
-
-        option.addEventListener("pointerdown", event => {
-          event.preventDefault();
-        });
-
-        // Select clicked airport
-
-        option.addEventListener("click", () => {
-          selectAirport(airport);
-        });
-
-        option.addEventListener("mouseenter", () => {
-          highlightedIndex = index;
-          updateHighlight();
-        });
-
-        resultsBox.appendChild(option);
       });
 
-      openResults();
-      updateHighlight();
+      // Highlight hovered airport.
 
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-    }
+      option.addEventListener("mouseenter", () => {
 
-    // Search while typing
+        highlightedIndex = index;
 
-    input.addEventListener("input", () => {
+        updateHighlight();
 
-      delete input.dataset.airportCode;
-      delete input.dataset.city;
-      delete input.dataset.airportName;
-      delete input.dataset.country;
+      });
+
+      resultsBox.appendChild(option);
+
+    });
+
+    openResults();
+    updateHighlight();
+    refreshIcons();
+
+  }
+
+  // =======================================
+  // INPUT EVENTS
+  // =======================================
+
+  input.addEventListener("input", () => {
+
+    delete input.dataset.airportCode;
+    delete input.dataset.airportName;
+    delete input.dataset.city;
+    delete input.dataset.country;
+
+    input.setCustomValidity("");
+
+    renderResults();
+
+  });
+
+  // Clicking an already selected input
+  // selects its text for easy replacement.
+
+  input.addEventListener("focus", () => {
+
+    if (input.dataset.airportCode) {
+
+      input.select();
+
+    } else {
 
       renderResults();
-    });
 
-    // Show dropdown when focused
+    }
 
-    input.addEventListener("focus", () => {
+  });
 
-      if (input.dataset.airportCode) {
-        input.select();
-      } else {
-        renderResults();
-      }
-    });
+  // Automatically select the first result
+  // when clicking outside the input.
 
-    // Automatically select first match
-    // when clicking outside the input
+  input.addEventListener("blur", () => {
 
-    input.addEventListener("blur", () => {
+    if (
+      !input.dataset.airportCode &&
+      matches.length > 0
+    ) {
 
-      if (
-        !input.dataset.airportCode &&
-        matches.length > 0
-      ) {
-        selectAirport(matches[0], false);
-      }
+      selectAirport(matches[0], false);
 
+    }
+
+    closeResults();
+
+  });
+
+  // =======================================
+  // KEYBOARD CONTROLS
+  // =======================================
+
+  input.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+      matches = [];
       closeResults();
-    });
 
-    // Keyboard navigation
+      return;
 
-    input.addEventListener("keydown", event => {
+    }
 
-      if (event.key === "Escape") {
-        matches = [];
-        closeResults();
-        return;
-      }
+    if (!matches.length) return;
 
-      if (!matches.length) return;
+    if (event.key === "ArrowDown") {
 
-      if (event.key === "ArrowDown") {
-        event.preventDefault();
+      event.preventDefault();
 
-        highlightedIndex =
-          (highlightedIndex + 1) % matches.length;
+      highlightedIndex =
+        (highlightedIndex + 1) % matches.length;
 
-        updateHighlight();
-      }
+      updateHighlight(true);
 
-      if (event.key === "ArrowUp") {
-        event.preventDefault();
+    }
 
-        highlightedIndex =
-          (highlightedIndex - 1 + matches.length)
-          % matches.length;
+    if (event.key === "ArrowUp") {
 
-        updateHighlight();
-      }
+      event.preventDefault();
 
-      if (event.key === "Enter") {
-        event.preventDefault();
+      highlightedIndex =
+        (highlightedIndex - 1 + matches.length)
+        % matches.length;
 
-        selectAirport(matches[highlightedIndex]);
-      }
-    });
+      updateHighlight(true);
 
-    // Refresh after database finishes loading
+    }
 
-    airportDataReady.then(() => {
-      if (document.activeElement === input) {
-        renderResults();
-      }
-    });
+    if (event.key === "Enter") {
+
+      event.preventDefault();
+
+      selectAirport(matches[highlightedIndex]);
+
+    }
+
+  });
+
+  // Update results if the database was
+  // still loading when the user began typing.
+
+  airportDataReady.then(() => {
+
+    if (document.activeElement === input) {
+
+      renderResults();
+
+    }
+
+  });
+
+}
+
+// =========================================
+// INITIALIZE BOTH AIRPORT INPUTS
+// =========================================
+
+setupAutocomplete("fromInput");
+setupAutocomplete("toInput");
+
+// =========================================
+// SEARCH FORM
+// =========================================
+
+flightForm.addEventListener("submit", event => {
+
+  event.preventDefault();
+
+  const fromInput = document.getElementById("fromInput");
+  const toInput = document.getElementById("toInput");
+
+  const origin = fromInput.dataset.airportCode;
+  const destination = toInput.dataset.airportCode;
+
+  const trip = document.getElementById("tripType").textContent;
+
+  const cabin =
+    document.getElementById("cabinClass").textContent;
+
+  const date =
+    document.getElementById("dateInput").value;
+
+  // Make sure valid airports were selected.
+
+  if (!origin) {
+
+    fromInput.setCustomValidity(
+      "Please select a departure airport."
+    );
+
+    fromInput.reportValidity();
+
+    return;
 
   }
 
-  // Enable autocomplete on both inputs
+  if (!destination) {
 
-  setupAutocomplete("fromInput");
-  setupAutocomplete("toInput");
+    toInput.setCustomValidity(
+      "Please select a destination airport."
+    );
 
-})();
+    toInput.reportValidity();
+
+    return;
+
+  }
+
+  if (origin === destination) {
+
+    toInput.setCustomValidity(
+      "Departure and destination must be different."
+    );
+
+    toInput.reportValidity();
+
+    return;
+
+  }
+
+  // Flight search data for future API integration.
+
+  const flightSearch = {
+
+    origin,
+    destination,
+    date,
+    trip,
+    cabin,
+
+    adults: passengerCounts.adults,
+    children: passengerCounts.children,
+    infants: passengerCounts.infants
+
+  };
+
+  console.log("Flight search:", flightSearch);
+
+  alert(
+
+    `${trip} | ${cabin}\n\n` +
+
+    `${fromInput.value} → ${toInput.value}\n` +
+
+    `Departure: ${date}\n\n` +
+
+    `Adults: ${passengerCounts.adults}\n` +
+
+    `Children: ${passengerCounts.children}\n` +
+
+    `Infants: ${passengerCounts.infants}`
+
+  );
+
+});
+
