@@ -7,19 +7,18 @@
 
   <title>Find A Flight</title>
 
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 
-  <!-- Lucide Icon Library -->
+  <!-- icons -->
   <script src="https://unpkg.com/lucide@0.468.0"></script>
 
-  <script src="script.js" defer></script>
+  <script src="script.js?v=3" defer></script>
 </head>
 
 <body>
 
   <div class="page-layout">
 
-    <!-- Navigation Bar -->
     <header>
 
       <button type="button" class="nav-btn" id="exploreBtn">
@@ -32,17 +31,14 @@
 
     </header>
 
-    <!-- Main Content -->
     <main>
 
       <h1 class="search-heading">Find A Flight</h1>
 
-      <!-- Flight Search Bar -->
+      <!-- where and when -->
       <form class="flight-search-bar" id="flightForm">
 
-        <input
-          type="text"
-          id="fromInput"
+        <input type="text" id="fromInput"
           placeholder="Where from?"
           aria-label="Departure city"
           required
@@ -50,9 +46,7 @@
 
         <span class="divider"></span>
 
-        <input
-          type="text"
-          id="toInput"
+        <input type="text" id="toInput"
           placeholder="Where to?"
           aria-label="Destination city"
           required
@@ -76,12 +70,8 @@
 
       </form>
 
-
-
-      <!-- Flight Settings -->
       <div class="flight-options">
 
-        <!-- Trip Type Dropdown -->
         <div class="dropdown">
 
           <button
@@ -117,7 +107,7 @@
 
         </div>
 
-        <!-- Passenger Dropdown -->
+        <!-- how many people -->
         <div class="dropdown">
 
           <button
@@ -136,7 +126,6 @@
             id="passengerPopup"
           >
 
-            <!-- Adults -->
             <div class="passenger-row">
 
               <div class="passenger-info">
@@ -173,7 +162,6 @@
 
             </div>
 
-            <!-- Children -->
             <div class="passenger-row">
 
               <div class="passenger-info">
@@ -210,7 +198,6 @@
 
             </div>
 
-            <!-- Infants -->
             <div class="passenger-row">
 
               <div class="passenger-info">
@@ -260,7 +247,7 @@
 
         </div>
 
-        <!-- Cabin Class Dropdown -->
+        <!-- seat class -->
         <div class="dropdown">
 
           <button
@@ -314,13 +301,10 @@
 
       </div>
 
-
       <p id="status" role="status"></p>
       <section id="flightResults" aria-label="Flight offers"></section>
     </main>
 
-
-    <!-- Footer -->
     <footer>
       <p>&copy; 2026 Find A Flight</p>
     </footer>

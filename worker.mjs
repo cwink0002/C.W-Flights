@@ -25,6 +25,7 @@ function buildSearch({origin, destination, date, returnDate, adults, ages, cabin
   return {slices, cabin_class: cabins.get(cabin), passengers: passengers.concat(ages.map(age => ({age})))};
 }
 
+// just the bits the cards use
 function summarize(offer) {
   return {
     amount: offer.total_amount, currency: offer.total_currency,
@@ -62,7 +63,7 @@ export default {
     } catch { query = null; }
     if (!query) return reply({error:"Check the route, dates and travelers."}, 400);
 
-    const signal = AbortSignal.timeout(30000);
+    const signal=AbortSignal.timeout(30000);
     async function duffel(path, options = {}) {
       const response = await fetch("https://api.duffel.com/air/" + path, {
         ...options, signal, headers: {

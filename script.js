@@ -7,14 +7,10 @@ const optionButtons = document.querySelectorAll(".option-btn");
 const popups = document.querySelectorAll(".dropdown-popup");
 
 const passengerCounts = {
-  adults: 1,
+  adults:1,
   children: 0,
   infants: 0
 };
-
-// =========================================
-// NAVIGATION
-// =========================================
 
 exploreBtn.addEventListener("click", () => {
   exploreBtn.classList.add("active");
@@ -26,9 +22,7 @@ flightsBtn.addEventListener("click", () => {
   exploreBtn.classList.remove("active");
 });
 
-// =========================================
-// ICON SYSTEM
-// =========================================
+// icons
 
 const optionIcons = {
   "Round trip": "arrow-left-right",
@@ -41,7 +35,6 @@ const optionIcons = {
 
 function createIcon(name) {
   const icon = document.createElement("i");
-
   icon.setAttribute("data-lucide", name);
   icon.classList.add("icon");
 
@@ -59,10 +52,6 @@ function refreshIcons() {
     window.lucide.createIcons();
   }
 }
-
-// =========================================
-// DROPDOWN SYSTEM
-// =========================================
 
 function closePopups() {
   popups.forEach(popup => {
@@ -84,7 +73,6 @@ optionButtons.forEach(button => {
     );
 
     const wasOpen = popup.classList.contains("open");
-
     closePopups();
 
     if (!wasOpen) {
@@ -109,10 +97,6 @@ document.addEventListener("keydown", event => {
   }
 });
 
-// =========================================
-// TRIP AND CABIN SELECTION
-// =========================================
-
 document.querySelectorAll(".dropdown-option")
   .forEach(option => {
 
@@ -122,7 +106,6 @@ document.querySelectorAll(".dropdown-option")
       const dropdown = option.closest(".dropdown");
       const button = dropdown.querySelector(".option-btn");
       const value = option.dataset.value;
-
       popup.querySelectorAll(".dropdown-option")
         .forEach(item => {
           item.classList.remove("selected");
@@ -138,7 +121,6 @@ document.querySelectorAll(".dropdown-option")
       syncDates();
 
       const oldIcon = button.querySelector(".icon, .lucide");
-
       if (oldIcon) {
         oldIcon.remove();
       }
@@ -152,9 +134,7 @@ document.querySelectorAll(".dropdown-option")
 
   });
 
-// =========================================
-// PASSENGER COUNTERS
-// =========================================
+// passangers, keep at least one adult
 
 function updatePassengers() {
   const ages = document.getElementById("ages");
@@ -192,9 +172,7 @@ function updatePassengers() {
 
       const type = button.dataset.passenger;
       const change = Number(button.dataset.change);
-
       const minimum = type === "adults" ? 1 : 0;
-
       button.disabled =
         change < 0
           ? passengerCounts[type] <= minimum || (type === "adults" && passengerCounts.infants >= passengerCounts.adults)
@@ -210,9 +188,7 @@ document.querySelectorAll(".counter-btn")
 
       const type = button.dataset.passenger;
       const change = Number(button.dataset.change);
-
       const minimum = type === "adults" ? 1 : 0;
-
       passengerCounts[type] = Math.max(
         minimum,
         passengerCounts[type] + change
@@ -226,10 +202,6 @@ document.querySelectorAll(".counter-btn")
 
 document.getElementById("doneBtn")
   .addEventListener("click", closePopups);
-
-// =========================================
-// INITIALIZE INTERFACE ICONS
-// =========================================
 
 addIcon(exploreBtn, "compass");
 addIcon(flightsBtn, "plane");
@@ -283,7 +255,6 @@ document.querySelectorAll(".counter-btn")
   .forEach(button => {
 
     const change = Number(button.dataset.change);
-
     // Preserve text if the icon library is unavailable.
 
     if (window.lucide) {
@@ -298,17 +269,14 @@ addIcon(document.getElementById("doneBtn"), "check");
 updatePassengers();
 refreshIcons();
 
-// =========================================
-// AIRPORT DATABASE
-// =========================================
+// airport stuff
 
 let airports = [];
 let airportDataStatus = "loading";
 
 const MAX_AIRPORT_RESULTS = 20;
 
-// Additional metropolitan area names.
-// Multiple airports can serve the same city.
+// extra city names so you can find all the airports around there
 
 const airportAliases = {
 
@@ -393,22 +361,17 @@ const airportAliases = {
 
 };
 
-// =========================================
-// CSV PARSER
-// =========================================
+// some of the airport names have commas in them
 
 function parseCSV(text) {
 
   const rows = [];
-
   let row = [];
   let field = "";
   let quoted = false;
-
   for (let i = 0; i < text.length; i++) {
 
     const char = text[i];
-
     if (char === '"') {
 
       if (quoted && text[i + 1] === '"') {
@@ -448,10 +411,6 @@ function parseCSV(text) {
 
 }
 
-// =========================================
-// NORMALIZE SEARCH TEXT
-// =========================================
-
 function normalize(text) {
 
   return String(text || "")
@@ -464,16 +423,11 @@ function normalize(text) {
 
 }
 
-// =========================================
-// LOAD AIRPORT CSV
-// =========================================
-
 async function loadAirports() {
 
   try {
 
     const response = await fetch("./airports.csv");
-
     if (!response.ok) {
       throw new Error(
         `Airport database HTTP error: ${response.status}`
@@ -483,13 +437,11 @@ async function loadAirports() {
     const csv = await response.text();
     const rows = parseCSV(csv);
     const headers = rows.shift();
-
     if (!headers) {
       throw new Error("Airport database is empty");
     }
 
     const columns = {};
-
     headers.forEach((header, index) => {
       columns[header.replace(/^\uFEFF/, "").trim()] = index;
     });
@@ -573,9 +525,7 @@ async function loadAirports() {
 
 const airportDataReady = loadAirports();
 
-// =========================================
-// AIRPORT SEARCH ENGINE
-// =========================================
+// which matches go first
 
 function searchAirports(query) {
 
@@ -584,13 +534,11 @@ function searchAirports(query) {
   if (!query) return [];
 
   const words = query.split(" ");
-
   return airports
 
     .map(airport => {
 
       let score = 0;
-
       // Exact IATA airport code
 
       if (airport.searchCode === query) {
@@ -723,35 +671,25 @@ function searchAirports(query) {
 
 }
 
-// =========================================
-// AUTOCOMPLETE SYSTEM
-// =========================================
+// same dropdown for both inputs
 
 function setupAutocomplete(inputId) {
 
   const input = document.getElementById(inputId);
-
   if (!input) return;
 
   let matches = [];
   let highlightedIndex = 0;
-
   input.autocomplete = "off";
   input.spellcheck = false;
 
-  // Wrap the existing input.
-
   const wrapper = document.createElement("div");
-
   wrapper.className = "airport-field";
 
   input.before(wrapper);
   wrapper.appendChild(input);
 
-  // Create dropdown container.
-
   const resultsBox = document.createElement("div");
-
   resultsBox.className = "airport-results";
   resultsBox.id = inputId + "Results";
 
@@ -765,10 +703,6 @@ function setupAutocomplete(inputId) {
   input.setAttribute("aria-expanded", "false");
 
   resultsBox.setAttribute("role", "listbox");
-
-  // =======================================
-  // OPEN AND CLOSE RESULTS
-  // =======================================
 
   function openResults() {
 
@@ -796,21 +730,26 @@ function setupAutocomplete(inputId) {
 
   }
 
-  // =======================================
-  // SELECT AIRPORT
-  // =======================================
+  // Keep the IATA code visible even for exceptionally long place names.
+  function fitSelection() {
+    if (!input.dataset.airportCode) return;
+    input.value = input.title;
+    if (input.scrollWidth > input.clientWidth) input.value = input.dataset.airportCode;
+  }
+  new ResizeObserver(fitSelection).observe(input);
 
   function selectAirport(airport, unfocus = true) {
 
     if (!airport) return;
 
-    input.value =
-      `${airport.city || airport.name} (${airport.code})`;
+    input.title = `${airport.city || airport.name} (${airport.code})`;
+    input.value = input.title;
 
     input.dataset.airportCode = airport.code;
     input.dataset.airportName = airport.name;
     input.dataset.city = airport.city;
     input.dataset.country = airport.country;
+    fitSelection();
 
     input.setCustomValidity("");
 
@@ -824,9 +763,7 @@ function setupAutocomplete(inputId) {
 
   }
 
-  // =======================================
-  // HIGHLIGHT RESULTS
-  // =======================================
+  // arrow keys need to scroll the list too
 
   function updateHighlight(scroll = false) {
 
@@ -837,7 +774,6 @@ function setupAutocomplete(inputId) {
     options.forEach((option, index) => {
 
       const selected = index === highlightedIndex;
-
       option.classList.toggle(
         "highlighted",
         selected
@@ -851,7 +787,6 @@ function setupAutocomplete(inputId) {
     });
 
     const selected = options[highlightedIndex];
-
     if (selected) {
 
       input.setAttribute(
@@ -863,7 +798,6 @@ function setupAutocomplete(inputId) {
 
         const boxRect = resultsBox.getBoundingClientRect();
         const itemRect = selected.getBoundingClientRect();
-
         if (itemRect.bottom > boxRect.bottom) {
 
           resultsBox.scrollTop +=
@@ -882,14 +816,9 @@ function setupAutocomplete(inputId) {
 
   }
 
-  // =======================================
-  // STATUS MESSAGE
-  // =======================================
-
   function showMessage(message) {
 
     const element = document.createElement("div");
-
     element.className = "airport-message";
     element.textContent = message;
 
@@ -899,14 +828,9 @@ function setupAutocomplete(inputId) {
 
   }
 
-  // =======================================
-  // RENDER RESULTS
-  // =======================================
-
   function renderResults() {
 
     const query = input.value.trim();
-
     matches = [];
     highlightedIndex = 0;
 
@@ -946,7 +870,6 @@ function setupAutocomplete(inputId) {
     matches.forEach((airport, index) => {
 
       const option = document.createElement("button");
-
       option.type = "button";
       option.className = "airport-result";
       option.id = `${inputId}-airport-${index}`;
@@ -957,20 +880,16 @@ function setupAutocomplete(inputId) {
       // Airport icon
 
       const icon = createIcon("plane");
-
       // Airport information
 
       const information = document.createElement("div");
-
       information.className = "airport-information";
 
       const city = document.createElement("span");
-
       city.className = "airport-city";
       city.textContent = airport.city || airport.name;
 
       const name = document.createElement("span");
-
       name.className = "airport-name";
 
       name.textContent =
@@ -981,7 +900,6 @@ function setupAutocomplete(inputId) {
       // IATA code
 
       const code = document.createElement("span");
-
       code.className = "airport-code";
       code.textContent = airport.code;
 
@@ -1027,12 +945,9 @@ function setupAutocomplete(inputId) {
 
   }
 
-  // =======================================
-  // INPUT EVENTS
-  // =======================================
-
   input.addEventListener("input", () => {
 
+    input.removeAttribute("title");
     delete input.dataset.airportCode;
     delete input.dataset.airportName;
     delete input.dataset.city;
@@ -1078,10 +993,6 @@ function setupAutocomplete(inputId) {
     closeResults();
 
   });
-
-  // =======================================
-  // KEYBOARD CONTROLS
-  // =======================================
 
   input.addEventListener("keydown", event => {
 
@@ -1144,26 +1055,21 @@ function setupAutocomplete(inputId) {
 
 }
 
-// =========================================
-// INITIALIZE BOTH AIRPORT INPUTS
-// =========================================
-
 setupAutocomplete("fromInput");
 setupAutocomplete("toInput");
 
-// =========================================
-// SEARCH FORM
-// =========================================
+// actually get the flights
 
 // Set this public URL to your deployed Worker. Never put a token here.
 const searchEndpoint = "https://cw-flights-api.bitter-sun-09ab.workers.dev";
-const byId = id => document.getElementById(id);
+const byId=id => document.getElementById(id);
 const departureDate = byId("dateInput");
 const returnDate = byId("returnDate");
-const results = byId("flightResults");
+const results=byId("flightResults");
 const feedback = byId("status");
 const submit = flightForm.querySelector(".search-btn");
 
+// dont send the old return date if they switch to one way
 function syncDates() {
   const now = new Date();
   departureDate.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
