@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="style.css">
 
   <!-- Lucide Icon Library -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
 
   <script src="script.js" defer></script>
 </head>
@@ -67,11 +67,16 @@
           required
         >
 
+        <label id="returnField">Return
+          <input type="date" id="returnDate" required>
+        </label>
         <button type="submit" class="search-btn">
           Search
         </button>
 
       </form>
+
+
 
       <!-- Flight Settings -->
       <div class="flight-options">
@@ -242,7 +247,7 @@
 
             </div>
 
-            <!-- Confirm Passenger Selection -->
+            <div id="ages"></div>
             <button
               type="button"
               class="done-btn"
@@ -298,9 +303,9 @@
             <button
               type="button"
               class="dropdown-option"
-              data-value="Plus"
+              data-value="First"
             >
-              Plus
+              First
             </button>
 
           </div>
@@ -309,7 +314,11 @@
 
       </div>
 
+
+      <p id="status" role="status"></p>
+      <section id="flightResults" aria-label="Flight offers"></section>
     </main>
+
 
     <!-- Footer -->
     <footer>

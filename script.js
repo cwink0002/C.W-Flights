@@ -36,7 +36,7 @@ const optionIcons = {
   "Economy": "armchair",
   "Premium Economy": "star",
   "Business": "briefcase-business",
-  "Plus": "gem"
+  "First": "gem"
 };
 
 function createIcon(name) {
@@ -135,6 +135,7 @@ document.querySelectorAll(".dropdown-option")
       );
 
       label.textContent = value;
+      syncDates();
 
       const oldIcon = button.querySelector(".icon, .lucide");
 
@@ -156,6 +157,22 @@ document.querySelectorAll(".dropdown-option")
 // =========================================
 
 function updatePassengers() {
+  const ages = document.getElementById("ages");
+  const previous = [...ages.querySelectorAll("select")];
+  ages.replaceChildren();
+  for (const [type, min, max] of [["children", 2, 11], ["infants", 0, 1]]) {
+    for (let i = 1; i <= passengerCounts[type]; i++) {
+      const label = document.createElement("label");
+      label.textContent = (min ? "Child " : "Infant ") + i + " age at departure ";
+      const select = document.createElement("select");
+      select.id = type + i;
+      select.add(new Option("Age", ""));
+      for (let age = min; age <= max; age++) select.add(new Option(age, age));
+      select.value = previous.find(item => item.id === select.id)?.value || "";
+      label.append(select);
+      ages.append(label);
+    }
+  }
 
   Object.keys(passengerCounts).forEach(type => {
     document.getElementById(type + "Count").textContent =
@@ -179,8 +196,9 @@ function updatePassengers() {
       const minimum = type === "adults" ? 1 : 0;
 
       button.disabled =
-        change === -1 &&
-        passengerCounts[type] <= minimum;
+        change < 0
+          ? passengerCounts[type] <= minimum || (type === "adults" && passengerCounts.infants >= passengerCounts.adults)
+          : total >= 9 || (type === "infants" && passengerCounts.infants >= passengerCounts.adults);
 
     });
 }
@@ -1137,95 +1155,140 @@ setupAutocomplete("toInput");
 // SEARCH FORM
 // =========================================
 
-flightForm.addEventListener("submit", event => {
+// Set this public URL to your deployed Worker. Never put a token here.
+const searchEndpoint = "https://cw-flights-api.bitter-sun-09ab.workers.dev";
+const byId = id => document.getElementById(id);
+const departureDate = byId("dateInput");
+const returnDate = byId("returnDate");
+const results = byId("flightResults");
+const feedback = byId("status");
+const submit = flightForm.querySelector(".search-btn");
 
+function syncDates() {
+  const now = new Date();
+  departureDate.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  returnDate.min = departureDate.value || departureDate.min;
+  returnDate.disabled = byId("tripType").textContent === "One way";
+  byId("returnField").hidden = returnDate.disabled;
+}
+syncDates();
+departureDate.addEventListener("input", syncDates);
+
+function element(tag, className, text = "") {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function endpoint(type, airport, time) {
+  const box = element("div", type);
+  box.append(element("span", type + "Time", time.slice(11,16)),
+    element("span", type + "Airport", airport), element("small", "", time.slice(0,10)));
+  return box;
+}
+
+function renderLeg({segments, duration}) {
+  const leg = element("div", "leg");
+  const airlines = element("div", "airline");
+  const first = segments[0];
+  const last = segments.at(-1);
+  for (const segment of segments) {
+    const row = element("div", "airlineName", segment.airline);
+    if (segment.logo?.startsWith("https://assets.duffel.com/")) {
+      const logo = element("img", "airlineLogo");
+      logo.alt = "";
+      logo.loading = "lazy";
+      logo.onerror = () => logo.remove();
+      logo.src = segment.logo;
+      row.prepend(logo);
+    }
+    airlines.append(row, element("span", "flightNumber", segment.number));
+  }
+  const route = element("div", "flightRoute");
+  const count = segments.reduce((n, s) => n + s.stops, segments.length - 1);
+  const via = segments.slice(1).map(s => s.from).join(", ");
+  const elapsed = duration?.replace(/^P/, "").replace("T", "").toLowerCase().replace(/([dh])/g, "$1 ");
+  route.append(element("span", "duration", elapsed || "Duration unavailable"),
+    element("div", "routeLine"), element("span", "stops", count ? count + (count === 1 ? " stop" : " stops") : "Nonstop"),
+    element("small", "", via));
+  leg.append(airlines, endpoint("departure", first.from, first.departure), route,
+    endpoint("arrival", last.to, last.arrival));
+  return leg;
+}
+
+function renderOffer({amount, currency, legs}) {
+  const card = element("article", "flightCard");
+  const price = element("div", "flightPrice");
+  const total = new Intl.NumberFormat("en-US", {style:"currency", currency, currencyDisplay:"code"});
+  price.append("Trip total", element("span", "price", total.format(amount)));
+  card.append(...legs.map(renderLeg), price);
+  return card;
+}
+
+let pending;
+function resetSearch() {
+  pending?.abort();
+  pending = null;
+  submit.disabled = false;
+  results.replaceChildren();
+  feedback.textContent = "";
+}
+flightForm.addEventListener("input", resetSearch);
+document.querySelector(".flight-options").addEventListener("change", resetSearch);
+document.querySelectorAll(".dropdown-option, .counter-btn").forEach(button =>
+  button.addEventListener("click", resetSearch));
+
+flightForm.addEventListener("submit", async event => {
   event.preventDefault();
-
-  const fromInput = document.getElementById("fromInput");
-  const toInput = document.getElementById("toInput");
-
-  const origin = fromInput.dataset.airportCode;
-  const destination = toInput.dataset.airportCode;
-
-  const trip = document.getElementById("tripType").textContent;
-
-  const cabin =
-    document.getElementById("cabinClass").textContent;
-
-  const date =
-    document.getElementById("dateInput").value;
-
-  // Make sure valid airports were selected.
-
-  if (!origin) {
-
-    fromInput.setCustomValidity(
-      "Please select a departure airport."
-    );
-
-    fromInput.reportValidity();
-
+  resetSearch();
+  syncDates();
+  if (!flightForm.reportValidity()) return;
+  const origin = byId("fromInput").dataset.airportCode;
+  const destination = byId("toInput").dataset.airportCode;
+  if (!origin || !destination || origin === destination) {
+    feedback.textContent = "Select two different airports from the suggestions.";
     return;
-
   }
-
-  if (!destination) {
-
-    toInput.setCustomValidity(
-      "Please select a destination airport."
-    );
-
-    toInput.reportValidity();
-
+  const ages = [...document.querySelectorAll("#ages select")].map(field => field.value);
+  if (ages.includes("")) {
+    feedback.textContent = "Choose each child’s and infant’s age in the passenger menu.";
     return;
-
   }
-
-  if (origin === destination) {
-
-    toInput.setCustomValidity(
-      "Departure and destination must be different."
-    );
-
-    toInput.reportValidity();
-
+  if (!searchEndpoint) {
+    feedback.textContent = "Flight search is awaiting server setup.";
     return;
-
   }
-
-  // Flight search data for future API integration.
-
-  const flightSearch = {
-
-    origin,
-    destination,
-    date,
-    trip,
-    cabin,
-
-    adults: passengerCounts.adults,
-    children: passengerCounts.children,
-    infants: passengerCounts.infants
-
-  };
-
-  console.log("Flight search:", flightSearch);
-
-  alert(
-
-    `${trip} | ${cabin}\n\n` +
-
-    `${fromInput.value} → ${toInput.value}\n` +
-
-    `Departure: ${date}\n\n` +
-
-    `Adults: ${passengerCounts.adults}\n` +
-
-    `Children: ${passengerCounts.children}\n` +
-
-    `Infants: ${passengerCounts.infants}`
-
-  );
-
+  const controller = pending = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 35000);
+  submit.disabled = true;
+  feedback.textContent = "Searching for flights…";
+  try {
+    const response = await fetch(searchEndpoint, {
+      method:"POST", headers:{"Content-Type":"application/json"}, signal:controller.signal,
+      body:JSON.stringify({origin, destination, date:departureDate.value,
+        returnDate:returnDate.disabled ? null : returnDate.value,
+        adults:passengerCounts.adults, ages:ages.map(Number), cabin:byId("cabinClass").textContent})
+    });
+    const data = await response.json();
+    if (pending !== controller) return;
+    if (!response.ok) {
+      feedback.textContent = data.error || "Search failed. Please try again.";
+      return;
+    }
+    results.replaceChildren(...data.offers.map(renderOffer));
+    results.scrollTop = 0;
+    feedback.textContent = (data.live ? "" : "Test mode · ") + (data.offers.length
+      ? data.offers.length + " offers · Local times · Prices for all travelers"
+      : "No flights found. Try other dates or airports.");
+  } catch {
+    if (pending === controller) feedback.textContent = controller.signal.aborted
+      ? "Search timed out. Please retry." : "Could not load flights. Please try again.";
+  } finally {
+    clearTimeout(timer);
+    if (pending === controller) {
+      pending = null;
+      submit.disabled = false;
+    }
+  }
 });
-

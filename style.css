@@ -31,7 +31,7 @@ button {
     "footer";
   grid-template-columns: 1fr;
   grid-template-rows: auto 1fr auto;
-  min-height: 120vh;
+  min-height: 100vh;
 }
 
 /* =========================
@@ -84,7 +84,7 @@ main {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: 10%;
+  min-width: 0; padding: clamp(32px, 9vh, 110px) 16px;
 }
 
 .search-heading {
@@ -101,7 +101,7 @@ main {
 .flight-search-bar {
   background-color: #e2e4e8;
   width: 100%;
-  max-width: 720px;
+  max-width: 1000px;
   height: 60px;
   border-radius: 30px;
   display: flex;
@@ -171,479 +171,149 @@ main {
   flex-wrap: wrap;
   gap: 12px;
   width: 100%;
-  max-width: 720px;
+  max-width: 1000px;
   margin-top: 16px;
 }
 
-.dropdown {
-  position: relative;
-}
+.dropdown { position: relative; }
+.option-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 12px 16px; background-color: var(--navy); color: white; border: 1px solid #284966; border-radius: 6px; font-size: 14px; font-weight: 500; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,.22); transition: background-color .15s ease, box-shadow .15s ease; }
+.option-btn:hover { background-color: var(--navy-light); box-shadow: 0 5px 14px rgba(0,0,0,.28); }
+.option-btn.open { background-color: var(--navy-hover); }
+.chevron { display: inline-block; width: 7px; height: 7px; border-right: 2px solid white; border-bottom: 2px solid white; transform: translateY(-2px) rotate(45deg); transition: transform .2s ease; margin-left: 4px; flex-shrink: 0; }
+.option-btn.open .chevron { transform: translateY(2px) rotate(225deg); }
+.dropdown-popup { display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%); min-width: 210px; padding: 8px; background-color: var(--navy); color: white; border: 1px solid #284966; border-radius: 6px; box-shadow: 0 12px 28px rgba(0,0,0,.30), 0 3px 8px rgba(0,0,0,.18); z-index: 100; }
+.dropdown-popup.open { display: block; animation: popupAppear .16s ease-out; }
+@keyframes popupAppear { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.dropdown-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; background-color: transparent; color: white; border: none; border-radius: 4px; font-size: 14px; text-align: left; white-space: nowrap; transition: background-color .15s ease; }
+.dropdown-option:hover { background-color: var(--navy-light); }
+.dropdown-option.selected { background-color: var(--navy-hover); }
+.dropdown-option.selected::after { content: "\2713"; margin-left: auto; color: #a8d5ff; }
 
-.option-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 12px 16px;
-  background-color: var(--navy);
-  color: white;
-  border: 1px solid #284966;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
-  transition: background-color 0.15s ease,
-              box-shadow 0.15s ease;
-}
+/* Passenger popup and counters */
+.passenger-popup { min-width: 320px; padding: 16px; }
+.passenger-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #284966; }
+.passenger-info { display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.passenger-info strong { font-size: 14px; color: white; }
+.passenger-info small { font-size: 11px; color: #a4b5c7; }
+.counter { display: flex; align-items: center; gap: 12px; }
+.counter span { min-width: 16px; text-align: center; font-size: 14px; font-weight: bold; color: white; }
+.counter-btn { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; background-color: var(--navy-light); color: white; border: 1px solid #507392; border-radius: 4px; font-size: 20px; transition: background-color .15s ease; }
+.counter-btn:hover:not(:disabled) { background-color: #345f85; }
+.counter-btn:disabled { opacity: .3; cursor: not-allowed; }
+.done-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; padding: 12px; border: none; border-radius: 4px; background-color: white; color: var(--navy); font-size: 14px; font-weight: bold; transition: background-color .15s ease; }
+.done-btn:hover { background-color: #dce9f5; }
 
-.option-btn:hover {
-  background-color: var(--navy-light);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
-}
+/* Lucide icons and accessibility */
+.icon, .lucide { width: 18px; height: 18px; flex-shrink: 0; stroke-width: 1.8; }
+.flight-search-bar > .icon, .flight-search-bar > .lucide { color: var(--navy); margin-right: 8px; }
+.passenger-row > .icon, .passenger-row > .lucide { width: 21px; height: 21px; color: #a8c5df; }
+.counter-btn .icon, .counter-btn .lucide { width: 16px; height: 16px; }
+button:focus-visible, input:focus-visible { outline: 2px solid #739ed1; outline-offset: 3px; }
 
-.option-btn.open {
-  background-color: var(--navy-hover);
-}
+/* Footer */
+footer { grid-area: footer; background-color: #808080; color: white; padding: 16px; text-align: center; min-height: 50px; }
 
-/* =========================
-   DROPDOWN ARROWS
-========================= */
+/* Airport autocomplete */
+.airport-field { position: relative; flex: 1; width: 0; min-width: 0; }
+.flight-search-bar .airport-field input { width: 100%; height: 36px; text-overflow: ellipsis; }
+.airport-results { display: none; position: absolute; top: calc(100% + 20px); left: -28px; width: 350px; max-width: calc(100vw - 40px); max-height: 350px; overflow-y: auto; background: var(--navy); color: white; border: 1px solid #284966; border-radius: 6px; padding: 6px; box-shadow: 0 12px 28px rgba(0,0,0,.30), 0 3px 8px rgba(0,0,0,.18); z-index: 200; }
+.airport-results.open { display: block; animation: airportAppear .15s ease-out; }
+@keyframes airportAppear { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.airport-result { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 12px; border: none; border-radius: 4px; background: transparent; color: white; text-align: left; cursor: pointer; transition: background-color .12s; }
+.airport-result:hover, .airport-result.highlighted { background-color: var(--navy-hover); }
+.airport-information { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+.airport-city { font-size: 15px; font-weight: bold; }
+.airport-name { font-size: 11px; line-height: 1.4; color: #b0c5da; }
+.airport-code { font-size: 14px; font-weight: bold; color: white; background-color: #173b5d; border-radius: 4px; padding: 7px 9px; }
+.airport-message { padding: 16px; font-size: 13px; color: #b0c5da; }
 
-.chevron {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-right: 2px solid white;
-  border-bottom: 2px solid white;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.2s ease;
-  margin-left: 4px;
-  flex-shrink: 0;
-}
-
-.option-btn.open .chevron {
-  transform: translateY(2px) rotate(225deg);
-}
-
-/* =========================
-   POPUP BOXES
-========================= */
-
-.dropdown-popup {
-  display: none;
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 210px;
-  padding: 8px;
-  background-color: var(--navy);
-  color: white;
-  border: 1px solid #284966;
-  border-radius: 6px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.30),
-              0 3px 8px rgba(0, 0, 0, 0.18);
-  z-index: 100;
-}
-
-.dropdown-popup.open {
-  display: block;
-  animation: popupAppear 0.16s ease-out;
-}
-
-@keyframes popupAppear {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-/* =========================
-   DROPDOWN OPTIONS
-========================= */
-
-.dropdown-option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+/* Flight results — scrollable grid */
+#flightResults {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
   width: 100%;
-  padding: 12px;
-  background-color: transparent;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  text-align: left;
-  white-space: nowrap;
-  transition: background-color 0.15s ease;
-}
-
-.dropdown-option:hover {
-  background-color: var(--navy-light);
-}
-
-.dropdown-option.selected {
-  background-color: var(--navy-hover);
-}
-
-.dropdown-option.selected::after {
-  content: "\2713";
-  margin-left: auto;
-  color: #a8d5ff;
-}
-
-/* =========================
-   PASSENGER POPUP
-========================= */
-
-.passenger-popup {
-  min-width: 320px;
-  padding: 16px;
-}
-
-.passenger-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 1px solid #284966;
-}
-
-.passenger-info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-}
-
-.passenger-info strong {
-  font-size: 14px;
-  color: white;
-}
-
-.passenger-info small {
-  font-size: 11px;
-  color: #a4b5c7;
-}
-
-/* =========================
-   PASSENGER COUNTERS
-========================= */
-
-.counter {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.counter span {
-  min-width: 16px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: bold;
-  color: white;
-}
-
-.counter-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  padding: 0;
-  background-color: var(--navy-light);
-  color: white;
-  border: 1px solid #507392;
-  border-radius: 4px;
-  font-size: 20px;
-  transition: background-color 0.15s ease;
-}
-
-.counter-btn:hover:not(:disabled) {
-  background-color: #345f85;
-}
-
-.counter-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-/* =========================
-   DONE BUTTON
-========================= */
-
-.done-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: 16px;
-  padding: 12px;
-  border: none;
-  border-radius: 4px;
-  background-color: white;
-  color: var(--navy);
-  font-size: 14px;
-  font-weight: bold;
-  transition: background-color 0.15s ease;
-}
-
-.done-btn:hover {
-  background-color: #dce9f5;
-}
-
-/* =========================
-   ICONS
-========================= */
-
-.icon,
-.lucide {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  stroke-width: 1.8;
-}
-
-.flight-search-bar > .icon,
-.flight-search-bar > .lucide {
-  color: var(--navy);
-  margin-right: 8px;
-}
-
-.passenger-row > .icon,
-.passenger-row > .lucide {
-  width: 21px;
-  height: 21px;
-  color: #a8c5df;
-}
-
-.counter-btn .icon,
-.counter-btn .lucide {
-  width: 16px;
-  height: 16px;
-}
-
-/* Keyboard accessibility */
-
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid #739ed1;
-  outline-offset: 3px;
-}
-
-/* =========================
-   FOOTER
-========================= */
-
-footer {
-  grid-area: footer;
-  background-color: #808080;
-  color: white;
-  padding: 16px;
-  text-align: center;
-  min-height: 50px;
-}
-
-/* =========================
-   MOBILE RESPONSIVENESS
-========================= */
-
-@media (max-width: 600px) {
-  main {
-    padding: 20px 16px;
-  }
-
-  .flight-search-bar {
-    height: auto;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 12px;
-  }
-
-  .flight-search-bar input {
-    flex: 1 1 75%;
-    width: auto;
-    min-width: 0;
-    height: 32px;
-  }
-
-  .flight-search-bar .divider {
-    display: none;
-  }
-
-  .search-btn {
-    width: 100%;
-    margin-left: 0;
-    border-radius: 6px;
-  }
-
-  .flight-options {
-    gap: 8px;
-  }
-
-  .option-btn {
-    padding: 10px 12px;
-    font-size: 13px;
-  }
-
-  .passenger-popup {
-    min-width: 0;
-    width: min(320px, calc(100vw - 32px));
-  }
-}
-
-
-/* =========================
-   AIRPORT AUTOCOMPLETE
-========================= */
-
-.airport-field {
-  position: relative;
-  flex: 1;
-  width: 0;
+  max-width: 1100px;
   min-width: 0;
-}
-
-.flight-search-bar .airport-field input {
-  width: 100%;
-  height: 36px;
-  text-overflow: ellipsis;
-}
-
-/* Airport dropdown */
-
-.airport-results {
-  display: none;
-  position: absolute;
-
-  top: calc(100% + 20px);
-  left: -28px;
-
-  width: 350px;
-  max-width: calc(100vw - 40px);
-  max-height: 350px;
-
+  max-height: 500px;
+  margin: 30px auto 0;
+  padding: 10px;
   overflow-y: auto;
-
-  background: #001f3f;
-  color: white;
-
-  border: 1px solid #284966;
-  border-radius: 6px;
-  padding: 6px;
-
-  box-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.30),
-    0 3px 8px rgba(0, 0, 0, 0.18);
-
-  z-index: 200;
+  overflow-x: hidden;
+  flex-shrink: 0;
 }
-
-.airport-results.open {
-  display: block;
-  animation: airportAppear 0.15s ease-out;
-}
-
-@keyframes airportAppear {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Individual airport result */
-
-.airport-result {
-  display: flex;
+#flightResults .leg {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
+  gap: 20px;
+}
+#flightResults .flightCard {
+  padding: 24px;
+  background-color: #f2f3f5;
+  border: 2px solid var(--navy);
+  border-radius: 12px;
+  color: var(--navy);
+  transition: background-color .2s ease;
+}
+#flightResults .flightCard:hover { background-color: #e5e9ef; }
+#flightResults .leg > div { display: flex; flex-direction: column; min-width: 0; gap: 6px; }
+#flightResults .airlineLogo { width: 36px; height: 36px; object-fit: contain; }
+#flightResults .airlineLogo[src=""], #flightResults .airlineLogo:not([src]) { display: none; }
+#flightResults .airlineName { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+#flightResults .flightNumber { font-size: 14px; font-weight: 600; }
+#flightResults .departureTime, #flightResults .arrivalTime { font-size: 25px; font-weight: 700; }
+#flightResults .departureAirport, #flightResults .arrivalAirport { font-size: 17px; font-weight: 600; }
+#flightResults .flightRoute { text-align: center; align-items: center; }
+#flightResults .duration, #flightResults .stops { font-size: 15px; font-weight: 600; }
+#flightResults .routeLine { width: 100%; height: 2px; background-color: var(--navy); border-radius: 2px; }
+#flightResults .flightPrice { align-items: center; text-align: center; }
+#flightResults .price { font-size: 28px; font-weight: 700; }
+#flightResults::-webkit-scrollbar { width: 8px; }
+#flightResults::-webkit-scrollbar-track { background: #e5e9ef; border-radius: 10px; }
+#flightResults::-webkit-scrollbar-thumb { background: var(--navy); border-radius: 10px; }
 
-  width: 100%;
-  padding: 14px 12px;
-
-  border: none;
-  border-radius: 4px;
-
-  background: transparent;
-  color: white;
-
-  text-align: left;
-  cursor: pointer;
-
-  transition: background-color 0.12s;
+/* Responsive layout */
+@media (max-width: 900px) {
+  #flightResults .leg { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; padding: 16px; }
+  #flightResults .airline, #flightResults .flightPrice { grid-column: 1 / -1; }
+  #flightResults .departureTime, #flightResults .arrivalTime { font-size: 20px; }
+}
+@media (max-width: 860px) {
+  main { margin: 0; padding: 20px 16px 32px; }
+  .flight-search-bar { height: auto; flex-wrap: wrap; gap: 12px; padding: 16px; border-radius: 12px; }
+  .flight-search-bar input { flex: 1 1 78%; width: auto; min-width: 0; height: 32px; }
+  .flight-search-bar .divider { display: none; }
+  .search-btn { width: 100%; margin-left: 0; border-radius: 6px; }
+  .flight-options { gap: 8px; }
+  .option-btn { padding: 10px 12px; font-size: 13px; }
+  .passenger-popup { min-width: 0; width: min(320px, calc(100vw - 32px)); }
+  .airport-field { flex: 1 1 78%; width: auto; }
+  .airport-results { left: 0; width: 100%; min-width: 220px; top: calc(100% + 8px); }
+  #flightResults { padding: 4px; }
+  #flightResults .leg { gap: 6px; }
+  #flightResults .flightCard { padding: 12px; }
+  #flightResults .departureTime, #flightResults .arrivalTime { font-size: 18px; }
+  #flightResults .duration, #flightResults .stops { font-size: 13px; }
 }
 
-.airport-result:hover,
-.airport-result.highlighted {
-  background-color: #244968;
+#returnField:not([hidden]) { display:flex; align-items:center; gap:6px; margin-left:10px; color:var(--navy); font-size:13px; }
+#returnField input { width:135px; }
+#status { color:var(--navy); font-weight:bold; text-align:center; margin:24px 0 0; }
+#status:empty, #flightResults:empty { display:none; }
+#flightResults { margin-top:10px; }
+.leg + .leg, .flightPrice { margin-top:16px; padding-top:16px; border-top:1px solid #bdc8d4; }
+.flightPrice { display:flex; justify-content:flex-end; gap:12px; flex-wrap:wrap; }
+.flightCard { overflow-wrap:anywhere; }
+.passenger-popup { max-height:65vh; overflow:auto; }
+#ages label { display:flex; justify-content:space-between; margin-top:10px; font-size:14px; }
+@media(max-width:860px) {
+  .flight-search-bar { display:grid; grid-template-columns:20px minmax(0,1fr); }
+  .flight-search-bar .airport-field, .flight-search-bar input { width:100%; }
+  #returnField, .search-btn { grid-column:1/-1; }
+  #returnField:not([hidden]) { margin:0; }
+  .flight-options { position:relative; }
+  .dropdown { position:static; }
+  .airport-results { left:-30px; width:calc(100% + 32px); min-width:0; }
 }
-
-/* Airport information */
-
-.airport-information {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex: 1;
-  min-width: 0;
-}
-
-.airport-city {
-  font-size: 15px;
-  font-weight: bold;
-}
-
-.airport-name {
-  font-size: 11px;
-  line-height: 1.4;
-  color: #b0c5da;
-}
-
-.airport-code {
-  font-size: 14px;
-  font-weight: bold;
-  color: #ffffff;
-  background-color: #173b5d;
-  border-radius: 4px;
-  padding: 7px 9px;
-}
-
-/* Loading and empty results */
-
-.airport-message {
-  padding: 16px;
-  font-size: 13px;
-  color: #b0c5da;
-}
-
-/* Mobile responsiveness */
-
-@media (max-width: 600px) {
-  .airport-field {
-    flex: 1 1 75%;
-    width: auto;
-  }
-
-  .airport-results {
-    left: 0;
-    width: 100%;
-    min-width: 220px;
-    top: calc(100% + 8px);
-  }
-}
-
